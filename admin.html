@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Growfinix – Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0a0f28; color: #f5f7ff; min-height: 100vh; padding: 2rem; }
+    h1 { font-size: 1.8rem; margin-bottom: .5rem; color: #3d6bff; }
+    .subtitle { color: #4a5278; margin-bottom: 2rem; font-size: .9rem; }
+    .actions { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .btn { padding: .7rem 1.5rem; border: none; border-radius: 8px; font-size: .9rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity .2s; }
+    .btn:hover { opacity: .85; }
+    .btn-csv   { background: #2ecf8a; color: #012a1a; }
+    .btn-excel { background: #1a7431; color: #fff; }
+    .btn-refresh { background: #3d6bff; color: #fff; }
+    .stats { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .stat { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 1rem 1.5rem; }
+    .stat-number { font-size: 2rem; font-weight: 700; color: #3d6bff; }
+    .stat-label  { font-size: .8rem; color: #4a5278; margin-top: .2rem; }
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #1a3280; padding: .85rem 1rem; text-align: left; font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; }
+    td { padding: .75rem 1rem; border-top: 1px solid rgba(255,255,255,.06); font-size: .88rem; vertical-align: top; }
+    tr:hover td { background: rgba(255,255,255,.03); }
+    .badge { display: inline-block; padding: .2rem .6rem; border-radius: 20px; font-size: .75rem; }
+    .badge-file { background: rgba(46,207,138,.15); color: #2ecf8a; }
+    .badge-none { background: rgba(255,255,255,.08); color: #4a5278; }
+    .loading { text-align: center; padding: 3rem; color: #4a5278; }
+  </style>
+</head>
+<body>
+  <h1>📋 Feedback Admin</h1>
+  <p class="subtitle">All submissions from your feedback form</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-number" id="totalCount">—</div>
+      <div class="stat-label">Total Submissions</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number" id="fileCount">—</div>
+      <div class="stat-label">With Attachments</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-refresh" onclick="loadData()">🔄 Refresh</button>
+    <a class="btn btn-csv"   href="/feedback/export/csv"   download>📥 Download CSV</a>
+    <a class="btn btn-excel" href="/feedback/export/excel" download>📊 Download Excel</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Message</th>
+          <th>Attachment</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="6" class="loading">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadData() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="loading">Loading...</td></tr>';
+      try {
+        const res  = await fetch('/feedback');
+        const data = await res.json();
+        const rows = data.data;
+
+        document.getElementById('totalCount').textContent = data.count;
+        document.getElementById('fileCount').textContent  = rows.filter(r => r.filename).length;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="loading">No submissions yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.name}</td>
+            <td>${r.email}</td>
+            <td>${r.message}</td>
+            <td>${r.filename
+              ? `<span class="badge badge-file">📎 File</span>`
+              : `<span class="badge badge-none">None</span>`}</td>
+            <td>${new Date(r.timestamp).toLocaleString()}</td>
+          </tr>
+        `).join('');
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="6" class="loading">Failed to load data.</td></tr>';
+      }
+    }
+    loadData();
+  </script>
+</body>
+</html>

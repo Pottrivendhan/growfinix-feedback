@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Growfinix – Feedback</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0d1b4b;
+      --blue:   #1a3280;
+      --accent: #3d6bff;
+      --sage:   #8fa88a;
+      --white:  #f5f7ff;
+      --ink:    #0a0f28;
+      --mid:    #4a5278;
+      --err:    #e04060;
+      --ok:     #2ecf8a;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--ink);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 0%,  rgba(61,107,255,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 90% 100%, rgba(143,168,138,.15) 0%, transparent 55%),
+        linear-gradient(160deg, #0a0f28 0%, #0d1b4b 100%);
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg,   transparent, transparent 39px, rgba(255,255,255,.025) 40px),
+        repeating-linear-gradient(90deg,  transparent, transparent 39px, rgba(255,255,255,.025) 40px);
+      z-index: 0;
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 1.25rem;
+    }
+
+    .card {
+      width: 100%; max-width: 560px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 20px;
+      backdrop-filter: blur(24px);
+      padding: 3rem 2.75rem;
+      box-shadow: 0 32px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
+      animation: slideUp .6s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity:0; transform: translateY(28px); }
+      to   { opacity:1; transform: translateY(0);    }
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: .55rem;
+      margin-bottom: 2.2rem;
+    }
+    .brand-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), #7b9fff);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-icon svg { width:18px; height:18px; fill:var(--white); }
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 1.1rem;
+      letter-spacing: .5px; color: var(--white);
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 2rem; line-height: 1.15;
+      margin-bottom: .5rem;
+    }
+    h1 span { color: var(--accent); }
+
+    .subtitle {
+      font-size: .875rem; color: var(--mid);
+      font-weight: 300; margin-bottom: 2.4rem;
+      line-height: 1.6;
+    }
+
+    .field { margin-bottom: 1.35rem; }
+
+    label {
+      display: block;
+      font-size: .78rem; font-weight: 500;
+      letter-spacing: .06em; text-transform: uppercase;
+      color: var(--mid); margin-bottom: .45rem;
+    }
+    label span { text-transform: none; font-weight: 300; font-size: .75rem; }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem; color: var(--white);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(255,255,255,.22); }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      background: rgba(61,107,255,.08);
+      box-shadow: 0 0 0 3px rgba(61,107,255,.18);
+    }
+    input.error, textarea.error {
+      border-color: var(--err);
+      box-shadow: 0 0 0 3px rgba(224,64,96,.15);
+    }
+    textarea { resize: vertical; min-height: 120px; }
+
+    /* file input */
+    input[type="file"] {
+      padding: .7rem 1rem;
+      cursor: pointer;
+      color: rgba(255,255,255,.6);
+    }
+    input[type="file"]::-webkit-file-upload-button {
+      background: rgba(61,107,255,.3);
+      border: 1px solid rgba(61,107,255,.5);
+      border-radius: 6px;
+      color: var(--white);
+      padding: .3rem .8rem;
+      margin-right: .75rem;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      transition: background .2s;
+    }
+    input[type="file"]::-webkit-file-upload-button:hover {
+      background: rgba(61,107,255,.5);
+    }
+
+    .file-info {
+      font-size: .75rem; color: var(--mid);
+      margin-top: .35rem;
+    }
+
+    .err-msg {
+      font-size: .78rem; color: var(--err);
+      margin-top: .35rem; display: none;
+    }
+    .err-msg.show { display: block; }
+
+    .btn {
+      width: 100%; margin-top: .5rem;
+      padding: .9rem 1.5rem;
+      background: linear-gradient(135deg, var(--accent) 0%, #5b84ff 100%);
+      border: none; border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--white); cursor: pointer;
+      letter-spacing: .04em;
+      transition: opacity .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 8px 28px rgba(61,107,255,.4);
+      position: relative; overflow: hidden;
+    }
+    .btn:hover  { opacity:.92; transform: translateY(-1px); box-shadow: 0 12px 36px rgba(61,107,255,.5); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .btn .spinner {
+      display: none; width:18px; height:18px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto;
+    }
+    .btn.loading .btn-text { display:none; }
+    .btn.loading .spinner  { display:block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+      padding: .85rem 1.6rem;
+      border-radius: 40px;
+      font-size: .9rem; font-weight: 500;
+      opacity: 0; transition: all .4s cubic-bezier(.22,1,.36,1);
+      pointer-events: none; white-space: nowrap;
+      box-shadow: 0 8px 30px rgba(0,0,0,.4);
+      z-index: 100;
+    }
+    .toast.success { background: var(--ok);  color: #012a1a; }
+    .toast.fail    { background: var(--err); color: #fff; }
+    .toast.show    { opacity:1; transform: translateX(-50%) translateY(0); }
+
+    .footer {
+      margin-top: 2rem; text-align: center;
+      font-size: .75rem; color: rgba(255,255,255,.25);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="page">
+  <div class="card">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 9l10 13L22 9z"/></svg>
+      </div>
+      <span class="brand-name">Growfinix</span>
+    </div>
+
+    <h1>Share your<br><span>Feedback</span></h1>
+    <p class="subtitle">We read every submission — your input shapes what we build next.</p>
+
+    <form id="feedbackForm" novalidate>
+
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="Jane Doe" autocomplete="name"/>
+        <span class="err-msg" id="nameErr">Name is required.</span>
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="jane@example.com" autocomplete="email"/>
+        <span class="err-msg" id="emailErr">Enter a valid email address.</span>
+      </div>
+
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" placeholder="Tell us what you think…"></textarea>
+        <span class="err-msg" id="messageErr">Message cannot be empty.</span>
+      </div>
+
+      <div class="field">
+        <label for="attachment">Attachment <span>(optional — jpg, png, pdf · max 5MB)</span></label>
+        <input type="file" id="attachment" name="attachment" accept=".jpg,.jpeg,.png,.gif,.pdf"/>
+        <div class="file-info" id="fileInfo"></div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">
+        <span class="btn-text">Send Feedback</span>
+        <div class="spinner"></div>
+      </button>
+
+    </form>
+
+    <div class="footer">
+      Task 3 — Feedback Form &nbsp;·&nbsp;
+      <a href="https://www.growfinix.in" target="_blank">growfinix.in</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const form  = document.getElementById('feedbackForm');
+  const btn   = document.getElementById('submitBtn');
+  const toast = document.getElementById('toast');
+  const fileInfo = document.getElementById('fileInfo');
+
+  const fields = {
+    name:    { el: document.getElementById('name'),    err: document.getElementById('nameErr')    },
+    email:   { el: document.getElementById('email'),   err: document.getElementById('emailErr')   },
+    message: { el: document.getElementById('message'), err: document.getElementById('messageErr') },
+  };
+
+  // show selected file name
+  document.getElementById('attachment').addEventListener('change', function() {
+    if (this.files[0]) {
+      const size = (this.files[0].size / 1024 / 1024).toFixed(2);
+      fileInfo.textContent = `Selected: ${this.files[0].name} (${size} MB)`;
+      fileInfo.style.color = size > 5 ? '#e04060' : '#2ecf8a';
+    } else {
+      fileInfo.textContent = '';
+    }
+  });
+
+  function sanitise(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function validate() {
+    let ok = true;
+    const name    = fields.name.el.value.trim();
+    const email   = fields.email.el.value.trim();
+    const message = fields.message.el.value.trim();
+
+    if (!name) {
+      fields.name.el.classList.add('error');
+      fields.name.err.classList.add('show');
+      ok = false;
+    } else {
+      fields.name.el.classList.remove('error');
+      fields.name.err.classList.remove('show');
+    }
+
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!email || !emailOk) {
+      fields.email.el.classList.add('error');
+      fields.email.err.classList.add('show');
+      ok = false;
+    } else {
+      fields.email.el.classList.remove('error');
+      fields.email.err.classList.remove('show');
+    }
+
+    if (!message) {
+      fields.message.el.classList.add('error');
+      fields.message.err.classList.add('show');
+      ok = false;
+    } else {
+      fields.message.el.classList.remove('error');
+      fields.message.err.classList.remove('show');
+    }
+
+    return ok;
+  }
+
+  function showToast(msg, type = 'success') {
+    toast.textContent = msg;
+    toast.className   = `toast ${type} show`;
+    setTimeout(() => toast.className = 'toast', 3500);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    const payload = new FormData();
+    payload.append('name',    sanitise(fields.name.el.value.trim()));
+    payload.append('email',   sanitise(fields.email.el.value.trim()));
+    payload.append('message', sanitise(fields.message.el.value.trim()));
+    const fileInput = document.getElementById('attachment');
+    if (fileInput.files[0]) payload.append('attachment', fileInput.files[0]);
+
+    try {
+      const res  = await fetch('/feedback', {
+        method: 'POST',
+        body:   payload,
+      });
+      const data = await res.json();
+
+      if (res.status === 201) {
+        showToast('✓ Feedback received — thank you!', 'success');
+        form.reset();
+        fileInfo.textContent = '';
+      } else {
+        showToast(`✗ ${data.message || 'Something went wrong.'}`, 'fail');
+      }
+    } catch {
+      showToast('✗ Network error. Please try again.', 'fail');
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  });
+
+  Object.values(fields).forEach(({ el, err }) => {
+    el.addEventListener('input', () => {
+      el.classList.remove('error');
+      err.classList.remove('show');
+    });
+  });
+</script>
+</body>
+</html>

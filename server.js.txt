@@ -1,0 +1,73 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const path = require('path');
+const rateLimit = require('express-rate-limit');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log('✅ Connected to MongoDB Atlas'))
+  .catch((err) => { console.error('❌ MongoDB error:', err.message); process.exit(1); });
+
+const feedbackSchema = new mongoose.Schema({
+  name:      { type: String, required: true, trim: true },
+  email:     { type: String, required: true, trim: true, lowercase: true },
+  message:   { type: String, required: true, trim: true },
+  timestamp: { type: Date, default: Date.now },
+});
+const Feedback = mongoose.model('Feedback', feedbackSchema);
+
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
+app.use(express.static(path.join(__dirname)));
+
+const feedbackLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 10,
+  message: { status: 429, message: 'Too many submissions.' },
+});
+
+function sanitise(input) {
+  if (typeof input !== 'string') return '';
+  return input.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+              .replace(/"/g,'&quot;').replace(/'/g,'&#x27;').replace(/\//g,'&#x2F;');
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+function validateFeedback({ name, email, message }) {
+  const errors = [];
+  if (!name || name.trim() === '') errors.push('Name is required.');
+  if (!email || email.trim() === '') errors.push('Email is required.');
+  else if (!isValidEmail(email.trim())) errors.push('Email format is invalid.');
+  if (!message || message.trim() === '') errors.push('Message is required.');
+  return errors;
+}
+
+app.post('/feedback', feedbackLimiter, async (req, res) => {
+  const errors = validateFeedback(req.body);
+  if (errors.length > 0) return res.status(400).json({ status: 400, message: 'Validation failed.', errors });
+  try {
+    const entry = await Feedback.create({
+      name: sanitise(req.body.name.trim()),
+      email: sanitise(req.body.email.trim()),
+      message: sanitise(req.body.message.trim()),
+    });
+    console.log(`[${entry.timestamp}] ✅ Saved from ${entry.email}`);
+    return res.status(201).json({ status: 201, message: 'Thank you!', data: { id: entry._id, name: entry.name, email: entry.email, timestamp: entry.timestamp } });
+  } catch (err) {
+    return res.status(500).json({ status: 500, message: 'Failed to save.' });
+  }
+});
+
+app.get('/feedback', async (_req, res) => {
+  const all = await Feedback.find().sort({ timestamp: -1 });
+  return res.status(200).json({ status: 200, count: all.length, data: all });
+});
+
+app.get('*', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+
+app.listen(PORT, () => console.log(`✅ Server running on http://localhost:${PORT}`));

@@ -73,10 +73,6 @@ PORT=3000
 
 bashnpm start
 
-5. Open in browser
-
-http://localhost:3000
-
 
 📡 API Endpoints
 
